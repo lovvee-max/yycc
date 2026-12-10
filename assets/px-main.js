@@ -42,7 +42,7 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var BUILD_STAMP = "b20261210m";
+  var BUILD_STAMP = "b20261210n";
 
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
 
@@ -570,7 +570,7 @@
   function prefetchGalaxy() {
     var pack = [
       "galaxy/index.html",
-      "galaxy/assets/index-CYS49Z3Q.js",
+      "galaxy/assets/index-dLM86TJ5.js",
       "galaxy/assets/index-BpWkge-a.css"
     ];
     return pack.reduce(function (chain, url) {
