@@ -43,6 +43,8 @@
 
   /* ---------------- 银河树 ---------------- */
 
+  var BUILD_STAMP = "b20261210c";
+
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
   var prefetchDone = 0;
 
@@ -596,7 +598,7 @@
       setTimeout(function () { handHint.hidden = true; }, 700);
     }
     galaxyWrap.hidden = false;              // 先显示容器，但仍是透明的
-    galaxyFrame.src = "galaxy/index.html";
+    galaxyFrame.src = "galaxy/index.html?v=" + BUILD_STAMP;
     backBtn.hidden = false;
     setHint("");
 
