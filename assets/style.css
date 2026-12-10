@@ -1,0 +1,413 @@
+/* ============================================================
+   粒子版 · 样式
+   ============================================================ */
+
+:root {
+  --gold: #ffd76a;
+  --pink: #ff8ab5;
+  --cyan: #7ee0ff;
+  --ink: #fdf6ff;
+  --muted: rgba(253, 246, 255, 0.6);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+/* 重要：下面有几个层写了 display:flex/grid，
+   会把 hidden 属性的 display:none 覆盖掉，必须硬压一下 */
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%; margin: 0;
+  background: #05030c;
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#px {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  background: radial-gradient(circle at 50% 45%, #120a24 0%, #05030c 70%);
+  cursor: pointer;
+}
+
+/* ---------- HUD ---------- */
+
+.hud {
+  position: fixed; inset: 0; z-index: 5;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 22px 20px 24px;
+  pointer-events: none;
+}
+
+.hud__top { text-align: center; }
+
+.hud__eyebrow {
+  margin: 0 0 4px; font-size: 10.5px; letter-spacing: 0.36em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.hud__title {
+  margin: 0; font-size: clamp(18px, 2.8vw, 26px); font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 6px 30px rgba(255, 95, 162, 0.35);
+}
+
+.bar {
+  width: min(300px, 62vw); height: 4px; margin: 12px auto 0;
+  border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden;
+}
+
+.bar__fill {
+  width: 0%; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--pink), var(--gold));
+  transition: width 0.6s var(--ease);
+}
+
+.spacer { flex: 1; }
+
+.hud__bottom { display: grid; justify-items: center; }
+
+.hint {
+  margin: 0; font-size: 13px; letter-spacing: 0.08em;
+  color: var(--muted); transition: opacity 0.4s ease;
+}
+
+.sound {
+  position: fixed; top: 18px; right: 18px; z-index: 10;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink); font-size: 15px; line-height: 1; cursor: pointer;
+}
+
+.sound[aria-pressed="false"] { opacity: 0.4; }
+
+/* ---------- 开场 ---------- */
+
+.veil {
+  position: fixed; inset: 0; z-index: 40;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 45%, #1a0f2e, #05030c 70%);
+  transition: opacity 0.6s ease;
+}
+
+.veil.is-out { opacity: 0; pointer-events: none; }
+
+.veil__box { text-align: center; padding: 0 24px; }
+
+.veil__title {
+  margin: 0 0 8px; font-size: clamp(22px, 4vw, 34px); font-weight: 800;
+  letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #fff, var(--pink), var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.veil__sub { margin: 0 0 26px; font-size: 12.5px; color: var(--muted); letter-spacing: 0.08em; }
+
+.veil__go {
+  padding: 12px 42px; border-radius: 99px; border: 0;
+  background: linear-gradient(90deg, var(--pink), #ffb36a);
+  color: #1a0a14; font-size: 15px; font-weight: 700; letter-spacing: 0.2em;
+  cursor: pointer; box-shadow: 0 12px 32px rgba(255, 138, 181, 0.35);
+  transition: transform 0.2s ease;
+}
+
+.veil__go:hover { transform: translateY(-2px); }
+
+/* ---------- 集字 ---------- */
+
+.chars {
+  position: fixed; left: 50%; top: 42%; z-index: 6;
+  transform: translate(-50%, -50%);
+  display: flex; gap: 10px; pointer-events: none;
+}
+
+.char {
+  width: 46px; height: 54px; display: grid; place-items: center;
+  font-size: 26px; font-weight: 800; border-radius: 10px;
+  color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  transition: all 0.45s var(--ease);
+}
+
+.char.is-on {
+  color: #1a0a14;
+  background: linear-gradient(180deg, #fff, var(--gold));
+  border-color: transparent;
+  transform: translateY(-6px) scale(1.06);
+  box-shadow: 0 10px 30px rgba(255, 215, 106, 0.45);
+}
+
+.chars.is-done { animation: charsOut 0.8s var(--ease) forwards; }
+@keyframes charsOut { to { opacity: 0; transform: translate(-50%, -50%) scale(1.3); } }
+
+/* ---------- 祝福卡 ---------- */
+
+.cards {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  gap: 18px; padding: 20px;
+  background: rgba(5, 3, 12, 0.55);
+  backdrop-filter: blur(4px);
+  transition: opacity 0.7s ease;
+}
+
+.cards.is-out { opacity: 0; pointer-events: none; }
+
+.card {
+  width: min(220px, 26vw); min-width: 150px;
+  height: 250px; padding: 18px 16px;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(165deg, #fff8fc, #ffe7f3 60%, #ffd9ec);
+  color: #4a1030; text-align: center;
+  display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  cursor: pointer; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  transform: rotateY(90deg) scale(0.9);
+  transition: transform 0.6s var(--ease), box-shadow 0.3s ease;
+}
+
+.card:not(.is-flip) { transform: rotateY(0deg) scale(0.94); opacity: 0.85; }
+.card:hover:not(.is-flip) { opacity: 1; }
+
+.card.is-flip {
+  transform: rotateY(0deg) scale(1);
+  opacity: 1;
+}
+
+.card__no { font-size: 10px; letter-spacing: 0.3em; color: rgba(74, 16, 48, 0.4); }
+.card__text { font-size: 14px; line-height: 1.9; }
+
+.card:not(.is-flip) .card__text { color: transparent; text-shadow: 0 0 12px rgba(74,16,48,.4); }
+
+/* ---------- 收尾 ---------- */
+
+.finale {
+  position: fixed; left: 0; right: 0; bottom: 14vh; z-index: 8;
+  display: grid; justify-items: center; gap: 6px;
+  pointer-events: none; text-align: center;
+  animation: riseIn 1s var(--ease) both;
+}
+
+.finale__big {
+  margin: 0; font-size: clamp(24px, 4.4vw, 40px); font-weight: 800; letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #fff, var(--pink), var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.finale__small { margin: 0; font-size: 13px; color: var(--muted); letter-spacing: 0.16em; }
+
+@keyframes riseIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 小屏 ---------- */
+
+@media (max-width: 640px) {
+  .char { width: 34px; height: 42px; font-size: 20px; }
+  .cards { flex-direction: column; gap: 10px; }
+  .card { width: min(320px, 86vw); height: 120px; }
+  .hud { padding: 14px 12px 16px; }
+}
+
+/* ============================================================
+   手势：光标 / 摄像头小窗 / 模式按钮
+   ============================================================ */
+
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 30;
+  width: 0; height: 0; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.cursor.is-on { opacity: 1; }
+
+.cursor i {
+  position: absolute; left: -13px; top: -13px;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 215, 106, 0.85);
+  box-shadow: 0 0 14px rgba(255, 215, 106, 0.55), inset 0 0 10px rgba(255, 215, 106, 0.25);
+  transition: transform 0.16s var(--ease), border-color 0.16s ease;
+}
+
+.cursor.is-snap i {
+  transform: scale(0.62);
+  border-color: rgba(126, 240, 200, 0.95);
+  box-shadow: 0 0 18px rgba(126, 240, 200, 0.7);
+}
+
+.cam {
+  position: fixed; right: 18px; bottom: 18px; z-index: 25;
+  width: 160px; height: 120px;
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.cam video {
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scaleX(-1); opacity: 0.55;
+}
+
+.cam canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+
+.cam__tag {
+  position: absolute; left: 8px; top: 6px;
+  font-size: 10px; letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.mode {
+  position: fixed; top: 18px; right: 64px; z-index: 10;
+  padding: 8px 14px; border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink); font-size: 12px; letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .cam { width: 104px; height: 78px; right: 10px; bottom: 10px; }
+}
+
+
+/* ============================================================
+   银河树（iframe）
+   ============================================================ */
+
+.galaxy {
+  position: fixed; inset: 0; z-index: 40;
+  background: #03060d;
+  opacity: 0; transition: opacity 1.8s ease;
+}
+
+.galaxy.is-on { opacity: 1; }
+
+.galaxy iframe {
+  width: 100%; height: 100%;
+  border: 0; display: block;
+}
+
+/* 点完灯就把顶部的字淡出 */
+body.is-finale .hud { opacity: 0; pointer-events: none; transition: opacity 0.9s ease; }
+
+/* 交接后把粒子版自己的界面藏起来 */
+body.is-galaxy .hud,
+body.is-galaxy .cursor,
+body.is-galaxy .cam,
+body.is-galaxy .mode,
+body.is-galaxy .sound,
+body.is-galaxy .finale { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+
+.back {
+  position: fixed; left: 16px; top: 16px; z-index: 60;
+  padding: 7px 14px; border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 6, 16, 0.55);
+  color: rgba(253, 246, 255, 0.75);
+  font-size: 11.5px; letter-spacing: 0.1em;
+  cursor: pointer; opacity: 0.55;
+  transition: opacity 0.25s ease, background 0.25s ease;
+  backdrop-filter: blur(6px);
+}
+
+.back:hover { opacity: 1; background: rgba(255, 255, 255, 0.12); }
+
+
+/* ============================================================
+   黑场提示：把手抬起来
+   ============================================================ */
+
+.hand-hint {
+  position: fixed; inset: 0; z-index: 35;
+  display: grid; place-content: center; gap: 14px;
+  text-align: center; pointer-events: none;
+  opacity: 0; transition: opacity 0.7s ease;
+}
+
+.hand-hint.is-on { opacity: 1; }
+
+.hand-hint__cn {
+  margin: 0;
+  font-size: clamp(30px, 5.2vw, 56px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fff;
+  text-shadow: 0 0 30px rgba(255, 215, 106, 0.55), 0 10px 40px rgba(0, 0, 0, 0.8);
+}
+
+.hand-hint__en {
+  margin: 0;
+  font-size: clamp(11px, 1.35vw, 15px);
+  letter-spacing: 0.44em;
+  text-transform: uppercase;
+  color: rgba(255, 215, 106, 0.8);
+}
+
+
+/* ============================================================
+   退出星树后的祝福页（黑底）
+   ============================================================ */
+
+.blessing {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  background: #000;
+  opacity: 0; transition: opacity 1.2s ease;
+  padding: 32px 24px;
+}
+
+.blessing.is-on { opacity: 1; }
+
+.blessing__inner {
+  display: grid; justify-items: center; gap: 18px;
+  text-align: center; max-width: 640px;
+}
+
+.blessing__eyebrow {
+  margin: 0; font-size: 10.5px; letter-spacing: 0.46em;
+  text-transform: uppercase; color: rgba(255, 215, 106, 0.55);
+}
+
+.blessing__big {
+  margin: 0;
+  font-size: clamp(38px, 7vw, 74px);
+  font-weight: 800; letter-spacing: 0.14em;
+  background: linear-gradient(100deg, #fff 10%, #ffd76a 55%, #ff9ecd 95%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 34px rgba(255, 215, 106, 0.35));
+}
+
+.blessing__lines {
+  display: grid; gap: 8px; margin-top: 6px;
+}
+
+.blessing__lines p {
+  margin: 0; font-size: clamp(13px, 1.5vw, 15.5px);
+  line-height: 2; letter-spacing: 0.06em;
+  color: rgba(253, 246, 255, 0.72);
+}
+
+.blessing__sign {
+  margin: 10px 0 0; font-size: 12px;
+  letter-spacing: 0.22em; color: rgba(253, 246, 255, 0.42);
+}
+
+.blessing__again {
+  margin-top: 22px; padding: 8px 20px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: rgba(253, 246, 255, 0.4);
+  font-size: 11.5px; letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.blessing__again:hover { color: rgba(255, 215, 106, 0.9); border-color: rgba(255, 215, 106, 0.4); }
