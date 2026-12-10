@@ -66,8 +66,9 @@
       }
 
       if (!win || win.closed) {
-        // 弹窗被拦，或者文件不存在
+        // 弹窗被拦：不抱怨，直接在当前标签跳过去
         B.emit("tree:blocked", { reason: "popup" });
+        location.href = B.tree.buildUrl();
         return false;
       }
 
@@ -238,16 +239,31 @@
     /* ---------------- 圣诞树入口 ---------------- */
 
     var treeBtn = $("treeBtn");
-    if (treeBtn) {
-      treeBtn.hidden = true;   // 等祝福卡全部翻开再露出来
-      treeBtn.addEventListener("click", function () { B.tree.open(); });
+    var cardGoTimer = null;
+
+    function goTreePage() {
+      if (cardGoTimer) { clearTimeout(cardGoTimer); cardGoTimer = null; }
+      B.tree.open();
     }
 
-    // 祝福卡全部翻开后，才把圣诞树入口放出来
+    if (treeBtn) {
+      treeBtn.hidden = true;   // 等祝福卡全部翻开再露出来
+      treeBtn.addEventListener("click", goTreePage);
+    }
+
+    // 祝福卡全部翻开：露出入口，并在 4.5 秒后自动过去
     B.on("card:done", function () {
       if (!B.tree.enabled) return;
-      if (treeBtn) treeBtn.hidden = false;
-      refs.hint.textContent = "还有一棵树，在右边那个按钮里";
+      if (treeBtn) {
+        treeBtn.hidden = false;
+        treeBtn.textContent = "马上去点亮圣诞树 →";
+      }
+      refs.hint.textContent = "四秒后带你去看圣诞树";
+      if (cardGoTimer) clearTimeout(cardGoTimer);
+      cardGoTimer = setTimeout(function () {
+        // 自动跳转不能用弹窗（会被拦），直接当前标签走
+        location.href = B.tree.buildUrl();
+      }, 4500);
     });
 
     B.on("tree:blocked", function () {
