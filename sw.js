@@ -4,7 +4,7 @@
    不用再重新下载、重新装配。
    ============================================================ */
 
-var VERSION = "v5";
+var VERSION = "v6";
 var CACHE_SITE = "bday-site-" + VERSION;
 var CACHE_MEDIA = "bday-media-" + VERSION;
 
