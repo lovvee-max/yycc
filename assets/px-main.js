@@ -43,7 +43,7 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessing = null;
+  var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
   var prefetchDone = 0;
 
   // 预加载清单（瀏览器缓存，到最后一幕就不用等了）
@@ -630,9 +630,9 @@
     backBtn.hidden = true;
 
     // 不回粒子了：留一片黑，把祝福话放上去
-    if (blessing) {
-      blessing.hidden = false;
-      requestAnimationFrame(function () { blessing.classList.add("is-on"); });
+    if (blessingEl) {
+      blessingEl.hidden = false;
+      requestAnimationFrame(function () { blessingEl.classList.add("is-on"); });
     }
   }
 
@@ -674,15 +674,15 @@
     galaxyFrame = $("galaxyFrame");
     backBtn = $("backBtn");
     handHint = $("handHint");
-    blessing = $("blessing");
+    blessingEl = $("blessing");
 
     var again = $("blessingAgain");
     if (again) {
       again.addEventListener("click", function () {
-        if (!blessing) return;
-        blessing.classList.remove("is-on");
+        if (!blessingEl) return;
+        blessingEl.classList.remove("is-on");
         setTimeout(function () {
-          blessing.hidden = true;
+          blessingEl.hidden = true;
           enterGalaxy();
         }, 600);
       });
