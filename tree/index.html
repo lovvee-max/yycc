@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050a16">
+  <title>圣诞树 ✦</title>
+  <link rel="stylesheet" href="assets/tree.css">
+</head>
+<body>
+
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <header class="head">
+      <p class="head__eyebrow">Merry Christmas</p>
+      <h1 class="head__title" id="headTitle">给曹总的圣诞树</h1>
+      <div class="bar" role="group" aria-label="挂饰进度">
+        <div class="bar__track"><div class="bar__fill" id="barFill"></div></div>
+        <span class="bar__text" id="barText">0 / 9</span>
+      </div>
+    </header>
+
+    <div class="tree-wrap">
+      <div class="tree" id="tree">
+        <div class="tree__glow" aria-hidden="true"></div>
+
+        <div class="tree__star" id="star" aria-hidden="true">
+          <span class="tree__star-core">★</span>
+        </div>
+
+        <div class="tree__tier tier1" aria-hidden="true"></div>
+        <div class="tree__tier tier2" aria-hidden="true"></div>
+        <div class="tree__tier tier3" aria-hidden="true"></div>
+        <div class="tree__trunk" aria-hidden="true"></div>
+
+        <div class="ornaments" id="ornaments"></div>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <p class="foot__hint" id="hint">点亮树上的每一颗挂饰</p>
+      <div class="wish" id="wish" hidden>
+        <p class="wish__big" id="wishBig">圣诞快乐，曹总</p>
+        <p class="wish__small" id="wishSmall">—— yc 敬上</p>
+        <button class="wish__go" id="ptreeBtn" type="button" hidden>去看看那棵粒子树</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="assets/tree.js"></script>
+</body>
+</html>
