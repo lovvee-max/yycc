@@ -23,6 +23,7 @@
   var power = 0;        // 0~1，平滑后的风力
   var clock = 0;        // 累计秒数，给抖动用
   var blown = false;    // 已全部吹灭
+  var skipTimer = null;
 
   var RMS_FULL = 0.25;  // 进度条满格对应的 rms
 
@@ -87,6 +88,16 @@
       allOut();
     } else {
       refs.hint.textContent = "还差 " + litCount + " 根，接着吹";
+    }
+  }
+
+  /** 跳过：把剩下的蜡烛一口气全吹灭 */
+  function skipCake() {
+    if (!running) return;
+    if (refs.barAct) refs.barAct.hidden = true;
+    if (skipTimer) { clearTimeout(skipTimer); skipTimer = null; }
+    for (var i = 0; i < candles.length; i++) {
+      if (candles[i].lit) blowOut(i);
     }
   }
 
@@ -199,6 +210,8 @@
       refs.meterFill = $("meterFill");
       refs.meterLine = $("meterLine");
       refs.meterText = $("meterText");
+      refs.barAct = $("barAct");
+      if (refs.barAct) refs.barAct.addEventListener("click", skipCake);
       buildCandles();
       return this;
     },
@@ -230,11 +243,24 @@
       running = true;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(tick);
+
+      // 吹不灭也别把人卡死：8 秒后给一个跳过按钮
+      if (skipTimer) clearTimeout(skipTimer);
+      if (refs.barAct) {
+        refs.barAct.hidden = true;
+        skipTimer = setTimeout(function () {
+          if (!running || litCount <= 0) return;
+          refs.barAct.textContent = "吹不灭？跳过这一步";
+          refs.barAct.hidden = false;
+        }, 8000);
+      }
     },
 
     exit: function () {
       running = false;
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (skipTimer) { clearTimeout(skipTimer); skipTimer = null; }
+      if (refs.barAct) refs.barAct.hidden = true;
     },
 
     reset: function () {
