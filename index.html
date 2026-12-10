@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05030c">
   <title>给曹总 ✦</title>
-  <link rel="stylesheet" href="assets/style.css?v=b20261210d">
+  <link rel="stylesheet" href="assets/style.css?v=b20261210e">
 </head>
 <body>
 
@@ -42,8 +42,17 @@
   <div class="veil" id="veil">
     <div class="veil__box">
       <p class="veil__title">给曹总的礼物</p>
-      <p class="veil__sub">需要摄像头吹蜡烛 · 不给也能点着玩</p>
-      <button class="veil__go" id="startBtn" type="button">拆开</button>
+      <p class="veil__sub">先把手势和模型都准备好，中间就不用等了</p>
+
+      <ul class="prep" id="prep">
+        <li data-k="cam"><span class="prep__dot"></span>摄像头<span class="prep__st" data-st="cam">等待</span></li>
+        <li data-k="model"><span class="prep__dot"></span>手部模型<span class="prep__st" data-st="model">等待</span></li>
+        <li data-k="galaxy"><span class="prep__dot"></span>银河树资源<span class="prep__st" data-st="galaxy">等待</span></li>
+        <li data-k="mic"><span class="prep__dot"></span>麦克风<span class="prep__st" data-st="mic">等待</span></li>
+      </ul>
+
+      <p class="veil__note" id="prepNote">正在检查……</p>
+      <button class="veil__go" id="startBtn" type="button" disabled>准备中</button>
     </div>
   </div>
 
@@ -87,11 +96,11 @@
 
   <button class="back" id="backBtn" type="button" hidden>← 回到生日</button>
 
-  <script src="assets/px-core.js?v=b20261210d"></script>
-  <script src="assets/px-shapes.js?v=b20261210d"></script>
-  <script src="assets/px-gift3d.js?v=b20261210d"></script>
-  <script src="assets/px-gesture.js?v=b20261210d"></script>
-  <script src="assets/px-audio.js?v=b20261210d"></script>
-  <script src="assets/px-main.js?v=b20261210d"></script>
+  <script src="assets/px-core.js?v=b20261210e"></script>
+  <script src="assets/px-shapes.js?v=b20261210e"></script>
+  <script src="assets/px-gift3d.js?v=b20261210e"></script>
+  <script src="assets/px-gesture.js?v=b20261210e"></script>
+  <script src="assets/px-audio.js?v=b20261210e"></script>
+  <script src="assets/px-main.js?v=b20261210e"></script>
 </body>
 </html>

@@ -106,6 +106,7 @@
     }).then(function (s) {
       stream = s;
       video.srcObject = s;
+      PX.emit("gesture:stream");
       return video.play().catch(function () {});
     }).then(function () {
       return import(abs("mediapipe/vision_bundle.mjs"));

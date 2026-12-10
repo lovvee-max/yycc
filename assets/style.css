@@ -411,3 +411,63 @@ body.is-galaxy .finale { opacity: 0; pointer-events: none; transition: opacity 0
 }
 
 .blessing__again:hover { color: rgba(255, 215, 106, 0.9); border-color: rgba(255, 215, 106, 0.4); }
+
+
+/* ============================================================
+   进场前的准备清单
+   ============================================================ */
+
+.prep {
+  list-style: none; margin: 0 0 6px; padding: 0;
+  display: grid; gap: 10px;
+  width: min(340px, 82vw);
+}
+
+.prep li {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; letter-spacing: 0.06em;
+  color: rgba(253, 246, 255, 0.62);
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.prep__dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  flex: 0 0 auto;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.prep__st {
+  margin-left: auto;
+  font-size: 11.5px; letter-spacing: 0.05em;
+  color: rgba(253, 246, 255, 0.35);
+}
+
+.prep li.is-run .prep__dot { background: #ffd76a; box-shadow: 0 0 10px rgba(255,215,106,.8); animation: prepPulse 1s ease-in-out infinite; }
+.prep li.is-run .prep__st { color: rgba(255, 215, 106, 0.8); }
+
+.prep li.is-ok .prep__dot { background: #6ee7a8; box-shadow: 0 0 10px rgba(110,231,168,.7); }
+.prep li.is-ok .prep__st { color: rgba(110, 231, 168, 0.9); }
+
+.prep li.is-warn .prep__dot { background: #ffb36a; box-shadow: 0 0 10px rgba(255,179,106,.7); }
+.prep li.is-warn .prep__st { color: rgba(255, 179, 106, 0.9); }
+
+.prep li.is-bad .prep__dot { background: #e06b6b; }
+.prep li.is-bad .prep__st { color: rgba(224, 107, 107, 0.9); }
+
+@keyframes prepPulse { 0%,100% { opacity: .45 } 50% { opacity: 1 } }
+
+.veil__note {
+  margin: 4px 0 20px; font-size: 12px;
+  color: rgba(253, 246, 255, 0.45); letter-spacing: 0.06em;
+  min-height: 1.2em;
+}
+
+.veil__go:disabled {
+  opacity: 0.4; cursor: default; box-shadow: none;
+  transform: none;
+}

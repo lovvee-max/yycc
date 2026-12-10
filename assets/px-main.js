@@ -43,7 +43,7 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var BUILD_STAMP = "b20261210d";
+  var BUILD_STAMP = "b20261210e";
 
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
   var prefetchDone = 0;
@@ -558,18 +558,18 @@
   /* ---------------- 预加载银河树 ---------------- */
 
   function prefetchGalaxy() {
-    var i = 0;
-    function step() {
-      if (i >= GALAXY_PRELOAD.length) return;
-      var url = GALAXY_PRELOAD[i++];
-      fetch(url, { cache: "force-cache" })
-        .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
-        .then(function () { prefetchDone++; })
-        .catch(function () {})
-        .then(function () { setTimeout(step, 260); });
-    }
-    // 等开场动画过了再开始，别抢带宽
-    setTimeout(step, 2500);
+    var pack = [
+      "galaxy/index.html",
+      "galaxy/assets/index-CrXhk4tr.js",
+      "galaxy/assets/index-BpWkge-a.css"
+    ];
+    return pack.reduce(function (chain, url) {
+      return chain.then(function () {
+        return fetch(url, { cache: "force-cache" })
+          .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+          .catch(function () {});
+      });
+    }, Promise.resolve());
   }
 
   /* ---------------- 切到银河树 ---------------- */
@@ -671,7 +671,23 @@
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
 
-  function start() {
+  /* ---------------- 进场前准备 ---------------- */
+
+  function prepSet(key, state, text) {
+    var li = document.querySelector('.prep li[data-k="' + key + '"]');
+    if (li) {
+      li.classList.remove("is-run", "is-ok", "is-warn", "is-bad");
+      if (state) li.classList.add("is-" + state);
+    }
+    var st = document.querySelector('.prep__st[data-st="' + key + '"]');
+    if (st && text) st.textContent = text;
+  }
+
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (res) { setTimeout(res, ms); })]);
+  }
+
+  function prepare() {
     if (!checkProtocol()) return;
 
     registerSW();
@@ -687,6 +703,8 @@
     handHint = $("handHint");
     blessingEl = $("blessing");
 
+    if (backBtn) backBtn.addEventListener("click", leaveGalaxy);
+
     var again = $("blessingAgain");
     if (again) {
       again.addEventListener("click", function () {
@@ -699,46 +717,87 @@
       });
     }
 
-    if (backBtn) backBtn.addEventListener("click", leaveGalaxy);
-
-    wireGesture();
-    setMode("gesture");
-
     if (modeBtn) {
       modeBtn.addEventListener("click", function () {
         if (mode === "gesture") {
           PX.gesture.stop();
           setMode("mouse");
           if (camBox) camBox.hidden = true;
-          setHint("已切到鼠标");
+          setHint("\u5df2\u5207\u5230\u9f20\u6807");
         } else {
-          setHint("正在打开摄像头…");
+          setHint("\u6b63\u5728\u6253\u5f00\u6444\u50cf\u5934\u2026");
           PX.gesture.init(camVideo, camCanvas);
         }
       });
     }
 
-    $("veil").classList.add("is-out");
-    setTimeout(function () { $("veil").hidden = true; }, 600);
+    wireGesture();
+    setMode("gesture");
 
-    A.unlock();
     PX.init(canvas, N);
 
-    initMic().then(function (ok) {
-      mic.ok = ok;
-      if (stage === "cake") setHint("对着麦克风吹，也可以直接点火苗");
+    // 摄像头一开就把那一行打勾
+    PX.on("gesture:stream", function () { prepSet("cam", "ok", "已允许"); });
+
+    prepSet("cam", "run", "等待允许");
+    prepSet("model", "run", "加载中");
+
+    var camJob = PX.gesture.init(camVideo, camCanvas).then(function (ok) {
+      if (ok) {
+        prepSet("cam", "ok", "已允许");
+        prepSet("model", "ok", "已就绪");
+      } else {
+        prepSet("cam", "bad", "未允许");
+        prepSet("model", "bad", "已跳过");
+        setMode("mouse");
+      }
+      return ok;
+    }).catch(function () { return false; });
+
+    prepSet("galaxy", "run", "预下载");
+    var galJob = prefetchGalaxy().then(function () {
+      prepSet("galaxy", "ok", "已就绪");
+    }).catch(function () {
+      prepSet("galaxy", "warn", "稍后再加载");
     });
 
-    // 默认开手势
-    PX.gesture.init(camVideo, camCanvas);
+    prepSet("mic", "run", "等待允许");
+    var micJob = initMic().then(function (ok) {
+      mic.ok = ok;
+      prepSet("mic", ok ? "ok" : "warn", ok ? "已允许" : "未允许，可点蜡烛");
+      return ok;
+    }).catch(function () { return false; });
 
-    // 后台预加载银河树
-    prefetchGalaxy();
+    Promise.all([
+      withTimeout(camJob, 60000),
+      withTimeout(galJob, 30000),
+      withTimeout(micJob, 30000)
+    ]).then(function (res) {
+      var btn = $("startBtn");
+      var note = $("prepNote");
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "开始";
+      }
+      if (note) {
+        note.textContent = res[0] ? "都准备好了 —— 可以开始"
+                                  : "没拿到摄像头，将用鼠标模式玩";
+      }
+    });
+  }
 
+  function begin() {
+    A.unlock();
+    var veil = $("veil");
+    if (veil) {
+      veil.classList.add("is-out");
+      setTimeout(function () { veil.hidden = true; }, 620);
+    }
     enterGift();
   }
 
-  $("startBtn").addEventListener("click", start);
+  prepare();
+  $("startBtn").addEventListener("click", begin);
 
   $("soundBtn").addEventListener("click", function () {
     var on = this.getAttribute("aria-pressed") !== "true";
