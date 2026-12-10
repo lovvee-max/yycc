@@ -30,8 +30,6 @@
     });
   };
 
-  PX.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-
   /* ---------------- 颜色 ---------------- */
 
   function rgb(r, g, b) {
@@ -171,45 +169,17 @@
 
   PX.setTurbulence = function (v) { turbulence = v; };
 
-  PX.pause = function () { paused = true; };
-  PX.resume = function () { paused = false; last = 0; };
-
-  /** 冻结：停止计算与重绘，画布保持当前画面 */
-  PX.freeze = function (on) { frozen = !!on; last = 0; };
-
-  /** 落雪模式：粒子从上往下飘，用来在黑场里先出一层细碎的光 */
-  PX.snow = function (on) {
-    snowing = !!on;
-    frozen = false;
-    if (on) {
-      // 银河树那边的落粒子偏冷、偏细、有远近感，这里往那个方向靠
-      var palette = [
-        PX.rgb(255, 255, 255), PX.rgb(235, 245, 255),
-        PX.rgb(200, 225, 255), PX.rgb(180, 210, 255)
-      ];
-      if (!snowVel) { snowVel = new Float32Array(PX.N); snowPh = new Float32Array(PX.N); }
-      for (var i = 0; i < PX.N; i++) {
-        px[i] = Math.random() * W;
-        py[i] = Math.random() * H - H;
-        tx[i] = px[i]; ty[i] = py[i];
-        snowPh[i] = Math.random() * Math.PI * 2;
-
-        // 三层远近：近的快且亮，远的慢且暗
-        var layer = Math.random();
-        var spd, alpha;
-        if (layer < 0.2) { spd = 55 + Math.random() * 55; alpha = 0.75 + Math.random() * 0.25; }
-        else if (layer < 0.6) { spd = 26 + Math.random() * 30; alpha = 0.4 + Math.random() * 0.3; }
-        else { spd = 10 + Math.random() * 16; alpha = 0.15 + Math.random() * 0.22; }
-
-        snowVel[i] = spd;
-        var c = palette[Math.floor(Math.random() * palette.length)];
-        col[i] = dim(c, alpha);
-        colDim[i] = dim(c, alpha * 0.35);
-      }
+  /** 收缆：k=1 原样，k<1 向中心缩 */
+  PX.gather = function (k) {
+    var cx = W / 2, cy = H / 2;
+    for (var i = 0; i < PX.N; i++) {
+      tx[i] = cx + (btx[i] - cx) * k;
+      ty[i] = cy + (bty[i] - cy) * k;
     }
   };
 
-  PX.isSnowing = function () { return snowing; };
+  /** 冻结：停止计算与重绘，画布保持当前画面 */
+  PX.freeze = function (on) { frozen = !!on; last = 0; };
 
   /** 全部飞出屏幕：目标点设到屏幕外远处，画面最后变成纯黑 */
   PX.blowAway = function () {
@@ -233,47 +203,13 @@
     }
   };
 
-  /** 把粒子散成一片星海（目标点铺满屏幕） */
-  PX.toStars = function () {
-    var palette = [
-      PX.rgb(255, 255, 255), PX.rgb(255, 240, 200), PX.rgb(200, 230, 255),
-      PX.rgb(255, 215, 106), PX.rgb(180, 200, 255)
-    ];
-    for (var i = 0; i < PX.N; i++) {
-      tx[i] = Math.random() * W;
-      ty[i] = Math.random() * H;
-      btx[i] = tx[i]; bty[i] = ty[i];
-      var c = palette[Math.floor(Math.random() * palette.length)];
-      // 越靠边缘越暗，中间亮
-      var d = Math.hypot((tx[i] - W / 2) / W, (ty[i] - H / 2) / H);
-      var k = Math.max(0.18, 1 - d * 1.5);
-      col[i] = c;
-      colDim[i] = dim(c, 0.35 * k);
-      col[i] = dim(c, 0.55 + 0.45 * k);
-    }
-  };
-
-  /** 收缆：k=1 原样，k<1 向中心缩 */
-  PX.gather = function (k) {
-    var cx = W / 2, cy = H / 2;
-    for (var i = 0; i < PX.N; i++) {
-      tx[i] = cx + (btx[i] - cx) * k;
-      ty[i] = cy + (bty[i] - cy) * k;
-    }
-  };
-
   /* ---------------- 主循环 ---------------- */
 
   var last = 0;
-  var paused = false;
   var frozen = false;
-  var snowing = false;
-  var snowVel = null;
-  var snowPh = null;
 
   function tick(ts) {
     requestAnimationFrame(tick);
-    if (paused) { last = ts; return; }
     if (frozen) return;   // 冻结：画布保留最后一帧，不再重绘
 
     var dt = last ? Math.min((ts - last) / 1000, 0.05) : 0.016;
@@ -281,21 +217,6 @@
 
     var n = PX.N;
     var t = ts / 1000;
-
-    if (snowing) {
-      for (var k = 0; k < n; k++) {
-        py[k] += snowVel[k] * dt;
-        px[k] += Math.sin(t * 0.8 + snowPh[k]) * 16 * dt;
-        if (py[k] > H + 8) {
-          py[k] = -8;
-          px[k] = Math.random() * W;
-        }
-        if (px[k] < -8) px[k] = W + 8;
-        if (px[k] > W + 8) px[k] = -8;
-      }
-      draw();
-      return;
-    }
 
     for (var i = 0; i < n; i++) {
       var dx = tx[i] - px[i];
@@ -324,11 +245,6 @@
     draw();
   }
 
-  function splat(x, y, c) {
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    var idx = (y | 0) * W + (x | 0);
-    u32[idx] = c;
-  }
 
   function draw() {
     u32.fill(0xff000000);
@@ -363,11 +279,6 @@
   PX.toUnit = function (sx, sy) {
     var base = Math.min(W, H);
     return { x: (sx - W / 2) / base, y: (sy - H / 2) / base };
-  };
-
-  PX.unitToScreen = function (ux, uy) {
-    var base = Math.min(W, H);
-    return { x: W / 2 + ux * base, y: H / 2 + uy * base };
   };
 
   PX.base = function () { return Math.min(W, H); };

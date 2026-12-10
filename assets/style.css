@@ -184,24 +184,6 @@ html, body {
 
 .card:not(.is-flip) .card__text { color: transparent; text-shadow: 0 0 12px rgba(74,16,48,.4); }
 
-/* ---------- 收尾 ---------- */
-
-.finale {
-  position: fixed; left: 0; right: 0; bottom: 14vh; z-index: 8;
-  display: grid; justify-items: center; gap: 6px;
-  pointer-events: none; text-align: center;
-  animation: riseIn 1s var(--ease) both;
-}
-
-.finale__big {
-  margin: 0; font-size: clamp(24px, 4.4vw, 40px); font-weight: 800; letter-spacing: 0.08em;
-  background: linear-gradient(90deg, #fff, var(--pink), var(--gold));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-
-.finale__small { margin: 0; font-size: 13px; color: var(--muted); letter-spacing: 0.16em; }
-
-@keyframes riseIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 /* ---------- 小屏 ---------- */
 
@@ -305,8 +287,7 @@ body.is-galaxy .hud,
 body.is-galaxy .cursor,
 body.is-galaxy .cam,
 body.is-galaxy .mode,
-body.is-galaxy .sound,
-body.is-galaxy .finale { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+body.is-galaxy .sound { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
 
 .back {
   position: fixed; left: 16px; top: 16px; z-index: 60;

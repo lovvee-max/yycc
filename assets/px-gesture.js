@@ -14,7 +14,6 @@
   var PINCH_ON = 0.42;
   var PINCH_EXT_MIN = 1.15;
   var FIST_SPAN = 1.45;      // 张开度低于这个算握拳
-  var OPEN_SPAN = 2.05;
 
   /* ---------------- One Euro ---------------- */
 

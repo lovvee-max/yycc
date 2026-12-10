@@ -21,7 +21,6 @@
   var eyebrowEl = $("eyebrow");
   var charsEl = $("chars");
   var cardsEl = $("cards");
-  var finaleEl = $("finale");
 
   /* ---------------- 状态 ---------------- */
 
@@ -43,17 +42,9 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var BUILD_STAMP = "b20261210g";
+  var BUILD_STAMP = "b20261210h";
 
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
-  var prefetchDone = 0;
-
-  // 预加载清单（瀏览器缓存，到最后一幕就不用等了）
-  var GALAXY_PRELOAD = [
-    "galaxy/index.html",
-    "galaxy/assets/index-CwRh1UYT.js",
-    "galaxy/assets/index-BpWkge-a.css"
-  ];
 
   /* ---------------- 光标 / 手势 ---------------- */
 
@@ -391,6 +382,7 @@
   /* ---------------- 麦克风（吹蜡烛） ---------------- */
 
   function initMic() {
+    if (mic.stream) return Promise.resolve(true);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
     if (location.protocol === "file:") return Promise.resolve(false);
 
@@ -415,11 +407,13 @@
   }
 
   var micData = null;
+  var micTimer = null;
+
   function watchMic() {
-    if (!mic.analyser) return;
+    if (!mic.analyser || micTimer) return;
     micData = new Uint8Array(mic.analyser.fftSize);
 
-    setInterval(function () {
+    micTimer = setInterval(function () {
       if (stage !== "cake" || stop) return;
       mic.analyser.getByteTimeDomainData(micData);
       var sum = 0;
@@ -458,6 +452,7 @@
 
   function tickCursor() {
     if (!cursorEl) return;
+    if (mode !== "gesture") { cursorEl.classList.remove("is-on"); return; }
 
     if (!cur.active) {
       cursorEl.classList.remove("is-on");
@@ -551,10 +546,10 @@
   /* ---------------- 收缆动画 ---------------- */
 
   setInterval(function () {
-    if (Math.abs(gatherK - gatherTarget) < 0.005) return;
+    if (Math.abs(gatherK - gatherTarget) < 0.004) return;
     gatherK += (gatherTarget - gatherK) * 0.12;
     PX.gather(gatherK);
-  }, 16);
+  }, 33);
 
   setInterval(tickCursor, 16);
 
@@ -590,6 +585,8 @@
   /* ---------------- 切到银河树 ---------------- */
 
   function stopMic() {
+    if (micTimer) { clearInterval(micTimer); micTimer = null; }
+    mic.analyser = null;
     if (mic.stream) {
       mic.stream.getTracks().forEach(function (t) { t.stop(); });
       mic.stream = null;
