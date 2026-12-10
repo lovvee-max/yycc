@@ -284,9 +284,13 @@
     setTimeout(function () { hint.hidden = true; }, 400);
     wish.hidden = false;
 
-    // 粒子树入口，等收尾动画走完再露出来
-    if (ptreeBtn && CFG.particleTree.enabled) {
-      setTimeout(function () { ptreeBtn.hidden = false; }, 1200);
+    // 收尾动画走完，自动带你进星河
+    if (CFG.particleTree.enabled) {
+      if (ptreeBtn) {
+        ptreeBtn.textContent = "马上去看星河 →";
+        ptreeBtn.hidden = false;
+      }
+      autoGoTimer = setTimeout(goToParticleTree, 3500);
     }
 
     fanfare();
@@ -327,27 +331,19 @@
 
   /* ---------------- 粒子树入口 ---------------- */
 
-  if (ptreeBtn) {
-    ptreeBtn.addEventListener("click", function () {
-      var cfg = CFG.particleTree;
-      if (!cfg.enabled) return;
-      var q = "?name=" + encodeURIComponent(CFG.name) + "&from=" + encodeURIComponent(CFG.from);
-      var win = null;
-      try {
-        win = window.open(
-          cfg.url + q,
-          "ptree",
-          "width=" + cfg.width + ",height=" + cfg.height + ",scrollbars=yes,resizable=yes"
-        );
-      } catch (e) { win = null; }
+  var autoGoTimer = null;
 
-      if (!win || win.closed) {
-        // 弹窗被拦：退而求其次，直接在当前标签打开
-        location.href = cfg.url + q;
-        return;
-      }
-      try { win.opener = null; } catch (e) {}
-    });
+  function goToParticleTree() {
+    var cfg = CFG.particleTree;
+    if (!cfg || !cfg.enabled) return;
+    if (autoGoTimer) { clearTimeout(autoGoTimer); autoGoTimer = null; }
+    var q = "?name=" + encodeURIComponent(CFG.name) + "&from=" + encodeURIComponent(CFG.from);
+    location.href = cfg.url + q;
+  }
+
+  if (ptreeBtn) {
+    // 也留一个按钮，不想等就点
+    ptreeBtn.addEventListener("click", goToParticleTree);
   }
 
   /* ---------------- 启动 ---------------- */
