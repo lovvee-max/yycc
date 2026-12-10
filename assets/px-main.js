@@ -43,7 +43,7 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var BUILD_STAMP = "b20261210e";
+  var BUILD_STAMP = "b20261210f";
 
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
   var prefetchDone = 0;
@@ -687,6 +687,78 @@
     return Promise.race([p, new Promise(function (res) { setTimeout(res, ms); })]);
   }
 
+  /* ---------------- 手部模型：自己下载，才有真实进度 ---------------- */
+
+  var HAND_FILES = [
+    { url: "mediapipe/wasm/vision_wasm_internal.js", bytes: 322044 },
+    { url: "mediapipe/wasm/vision_wasm_internal.wasm", bytes: 11153617 },
+    { url: "mediapipe/hand_landmarker.task", bytes: 7819105 }
+  ];
+  var HAND_TOTAL = HAND_FILES.reduce(function (a, f) { return a + f.bytes; }, 0);
+
+  var preloadBucket = null;
+  function bucket() {
+    if (!preloadBucket) {
+      preloadBucket = ("caches" in window)
+        ? caches.open("bday-preload").catch(function () { return null; })
+        : Promise.resolve(null);
+    }
+    return preloadBucket;
+  }
+
+  function storeInCache(url, buf, type) {
+    return bucket().then(function (c) {
+      if (!c) return null;
+      var headers = type ? { "Content-Type": type } : {};
+      return c.put(url, new Response(buf, { headers: headers })).catch(function () {});
+    });
+  }
+
+  /** 下一个文件，边下边报已下字节 */
+  function fetchOne(url, onGot) {
+    return fetch(url, { cache: "force-cache" }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+
+      if (!res.body || typeof res.body.getReader !== "function") {
+        return res.blob().then(function (b) { onGot(b.size); return b; });
+      }
+
+      var reader = res.body.getReader();
+      var chunks = [];
+      var got = 0;
+
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) return new Blob(chunks);
+          chunks.push(r.value);
+          got += r.value.length;
+          onGot(got);
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function (blob) {
+      return blob.arrayBuffer().then(function (ab) {
+        return storeInCache(url, ab, "application/octet-stream");
+      });
+    }).catch(function () { /* 下不下都行，MediaPipe 自己会再试 */ });
+  }
+
+  /** 三个文件串行下，allDone 时全部到位 */
+  function preloadHandModel(onProgress) {
+    var base = 0;
+    return HAND_FILES.reduce(function (chain, f) {
+      return chain.then(function () {
+        return fetchOne(f.url, function (got) {
+          onProgress(Math.min(HAND_TOTAL, base + got), HAND_TOTAL);
+        }).then(function () {
+          base += f.bytes;
+          onProgress(Math.min(HAND_TOTAL, base), HAND_TOTAL);
+        });
+      });
+    }, Promise.resolve());
+  }
+
   function prepare() {
     if (!checkProtocol()) return;
 
@@ -740,9 +812,22 @@
     PX.on("gesture:stream", function () { prepSet("cam", "ok", "已允许"); });
 
     prepSet("cam", "run", "等待允许");
-    prepSet("model", "run", "加载中");
+    prepSet("model", "run", "0%");
 
-    var camJob = PX.gesture.init(camVideo, camCanvas).then(function (ok) {
+    var bar = $("modelBar");
+    function showProgress(got, total) {
+      var pct = Math.min(100, Math.round((got / total) * 100));
+      if (bar) bar.style.width = pct + "%";
+      prepSet("model", "run",
+        pct + "%   " + (got / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB");
+    }
+
+    // 先把模型拉下来（带进度），再让 MediaPipe 初始化——那时直接读缓存
+    var camJob = preloadHandModel(showProgress).then(function () {
+      if (bar) bar.style.width = "100%";
+      prepSet("model", "run", "初始化中");
+      return PX.gesture.init(camVideo, camCanvas);
+    }).then(function (ok) {
       if (ok) {
         prepSet("cam", "ok", "已允许");
         prepSet("model", "ok", "已就绪");

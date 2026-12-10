@@ -4,7 +4,7 @@
    不用再重新下载、重新装配。
    ============================================================ */
 
-var VERSION = "v2";
+var VERSION = "v3";
 var CACHE_SITE = "bday-site-" + VERSION;
 var CACHE_MEDIA = "bday-media-" + VERSION;
 
@@ -38,17 +38,6 @@ self.addEventListener("install", function (e) {
       }));
     }).then(function () {
       self.skipWaiting();
-      // 模型后台装，装完这一轮就是永久缓存了
-      return caches.open(CACHE_MEDIA).then(function (cache) {
-        return MEDIA_FILES.reduce(function (chain, url) {
-          return chain.then(function () {
-            return cache.match(url).then(function (hit) {
-              if (hit) return null;
-              return cache.add(new Request(url, { cache: "reload" })).catch(function () {});
-            });
-          });
-        }, Promise.resolve());
-      });
     }).catch(function () {
       self.skipWaiting();
     })
@@ -59,7 +48,7 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        if (k !== CACHE_SITE && k !== CACHE_MEDIA) return caches.delete(k);
+        if (k !== CACHE_SITE && k !== CACHE_MEDIA && k.indexOf("bday-") !== 0) return caches.delete(k);
         return null;
       }));
     }).then(function () {
