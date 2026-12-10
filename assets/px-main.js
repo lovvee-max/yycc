@@ -42,7 +42,7 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var BUILD_STAMP = "b20261210n";
+  var BUILD_STAMP = "b20261210p";
 
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
 
@@ -273,8 +273,7 @@
     PX.setTurbulence(0.4);
     A.whoosh();
 
-    // 提前把银河树热起来；稍微迟一点，别和树的入场抢帧
-    setTimeout(prewarmGalaxy, 1300);
+    // 银河树在准备阶段已经启动好了
 
     // 挂饰一直在呼吸，告诉你哪里可以点
     if (ornTimer) clearInterval(ornTimer);
@@ -557,7 +556,7 @@
 
   var galaxyWarm = false;
 
-  /** 在第五幕就把银河树在后台跑起来，到时候直接亮相就行 */
+  /** 在准备阶段就把银河树整个跑起来，到时候直接亮相 */
   function prewarmGalaxy() {
     if (galaxyWarm || !galaxyFrame || !galaxyWrap) return;
     galaxyWarm = true;
@@ -565,12 +564,39 @@
     galaxyFrame.src = "galaxy/index.html?v=" + BUILD_STAMP + "&prewarm=1";
   }
 
+  /** 等银河树真正就绪：画布出来且照片写完 */
+  function waitGalaxyReady(onProgress, timeoutMs) {
+    var started = Date.now();
+    return new Promise(function (resolve) {
+      (function poll() {
+        var st = null, painted = false;
+        try {
+          var w = galaxyFrame.contentWindow;
+          var d = galaxyFrame.contentDocument;
+          st = w && w.__galaxyStatus;
+          var cv = d && d.querySelector("canvas");
+          painted = !!(cv && cv.width > 0);
+        } catch (e) {}
+
+        if (st && st.ready) { resolve(true); return; }
+        if (st && painted) {
+          onProgress("\u542f\u52a8\u4e2d \u00b7 \u7167\u7247 " + (st.photos || 0) + "/" + (st.total || 18));
+        } else if (painted) {
+          onProgress("\u542f\u52a8\u4e2d");
+        }
+
+        if (Date.now() - started > (timeoutMs || 90000)) { resolve(false); return; }
+        setTimeout(poll, 400);
+      })();
+    });
+  }
+
   /* ---------------- 预加载银河树 ---------------- */
 
   function prefetchGalaxy() {
     var pack = [
       "galaxy/index.html",
-      "galaxy/assets/index-dLM86TJ5.js",
+      "galaxy/assets/index-CHujqEQG.js",
       "galaxy/assets/index-BpWkge-a.css"
     ];
     return pack.reduce(function (chain, url) {
@@ -877,8 +903,8 @@
     }).catch(function () { return false; });
 
     Promise.all([
-      withTimeout(camJob, 60000),
-      withTimeout(galJob, 30000),
+      withTimeout(camJob, 90000),
+      withTimeout(galJob, 95000),
       withTimeout(micJob, 30000)
     ]).then(function (res) {
       var btn = $("startBtn");
