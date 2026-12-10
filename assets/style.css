@@ -285,7 +285,10 @@ html, body {
   position: fixed; inset: 0; z-index: 40;
   background: #03060d;
   opacity: 0; transition: opacity 1.8s ease;
+  pointer-events: none;          /* 预热期间不能挡住下面的点击 */
 }
+
+.galaxy.is-on { pointer-events: auto; }
 
 .galaxy.is-on { opacity: 1; }
 

@@ -43,7 +43,7 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var BUILD_STAMP = "b20261210f";
+  var BUILD_STAMP = "b20261210g";
 
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
   var prefetchDone = 0;
@@ -51,7 +51,7 @@
   // 预加载清单（瀏览器缓存，到最后一幕就不用等了）
   var GALAXY_PRELOAD = [
     "galaxy/index.html",
-    "galaxy/assets/index-CrXhk4tr.js",
+    "galaxy/assets/index-CwRh1UYT.js",
     "galaxy/assets/index-BpWkge-a.css"
   ];
 
@@ -281,6 +281,9 @@
     goShape("tree", { scatter: 0.8 });
     PX.setTurbulence(0.4);
     A.whoosh();
+
+    // 提前把银河树热起来；稍微迟一点，别和树的入场抢帧
+    setTimeout(prewarmGalaxy, 1300);
 
     // 挂饰一直在呼吸，告诉你哪里可以点
     if (ornTimer) clearInterval(ornTimer);
@@ -555,6 +558,18 @@
 
   setInterval(tickCursor, 16);
 
+  /* ---------------- 预热银河树 ---------------- */
+
+  var galaxyWarm = false;
+
+  /** 在第五幕就把银河树在后台跑起来，到时候直接亮相就行 */
+  function prewarmGalaxy() {
+    if (galaxyWarm || !galaxyFrame || !galaxyWrap) return;
+    galaxyWarm = true;
+    galaxyWrap.hidden = false;          // 容器在，但仍是透明 + 不接收点击
+    galaxyFrame.src = "galaxy/index.html?v=" + BUILD_STAMP + "&prewarm=1";
+  }
+
   /* ---------------- 预加载银河树 ---------------- */
 
   function prefetchGalaxy() {
@@ -597,8 +612,10 @@
       handHint.classList.remove("is-on");
       setTimeout(function () { handHint.hidden = true; }, 700);
     }
-    galaxyWrap.hidden = false;              // 先显示容器，但仍是透明的
-    galaxyFrame.src = "galaxy/index.html?v=" + BUILD_STAMP;
+    galaxyWrap.hidden = false;
+    if (!galaxyWarm) {
+      galaxyFrame.src = "galaxy/index.html?v=" + BUILD_STAMP;
+    }
     backBtn.hidden = false;
     setHint("");
 
@@ -617,6 +634,13 @@
 
       if (painted || tries > 80) {
         galaxyWrap.classList.add("is-on");
+        // 现在才把摄像头交给它
+        setTimeout(function () {
+          try {
+            var w = galaxyFrame.contentWindow;
+            if (w && w.__galaxyStartHands) w.__galaxyStartHands();
+          } catch (e) {}
+        }, 900);
       } else {
         setTimeout(waitPaint, 90);
       }
