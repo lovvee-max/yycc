@@ -100,8 +100,22 @@
     B.sfx.fanfare();
     B.fx.rain(120);
 
-    refs.hint.textContent = "全部翻开了";
     B.emit("card:done");
+
+    // 自己也把出口备好，不依赖外部监听
+    var nextUrl = (B.tree && B.tree.enabled && B.tree.buildUrl) ? B.tree.buildUrl() : null;
+    var treeBtn = document.getElementById("treeBtn");
+    if (nextUrl) {
+      if (treeBtn) {
+        treeBtn.hidden = false;
+        treeBtn.textContent = "马上去点亮圣诞树 →";
+        treeBtn.addEventListener("click", function () { location.href = nextUrl; });
+      }
+      refs.hint.textContent = "四秒后带你去看圣诞树";
+      setTimeout(function () { location.href = nextUrl; }, 4500);
+    } else {
+      refs.hint.textContent = "全部翻开了";
+    }
   }
 
   B.actCard = {
