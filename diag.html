@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>照片诊断</title>
+  <style>
+    body {
+      margin: 0; padding: 20px;
+      background: #0a0712; color: #f2ecff;
+      font: 14px/1.9 ui-monospace, Consolas, monospace;
+    }
+    h1 { font-size: 16px; margin: 0 0 16px; letter-spacing: .1em; }
+    .row { padding: 10px 12px; margin-bottom: 8px; border-radius: 8px; background: #15102a; }
+    .k { color: #8f84a3; font-size: 12px; }
+    .v { color: #ffd76a; }
+    .ok { color: #6ee7a8; }
+    .bad { color: #ff8a8a; }
+    img { width: 96px; height: 96px; object-fit: cover; border-radius: 6px; margin: 6px 6px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>照片诊断</h1>
+  <div id="out"></div>
+
+  <script>
+    var out = document.getElementById("out");
+    function row(k, v, cls) {
+      var d = document.createElement("div");
+      d.className = "row";
+      d.innerHTML = '<div class="k">' + k + '</div><div class="v ' + (cls || "") + '">' + v + '</div>';
+      out.appendChild(d);
+      return d;
+    }
+
+    row("页面地址", location.origin + location.pathname);
+    row("localStorage 版本号", (function () {
+      try { return localStorage.getItem("galaxy_preset_version") || "（没有）"; } catch (e) { return "读不到: " + e.message; }
+    })());
+
+    // 1. 能不能取到照片文件
+    fetch("galaxy/photos/photo-1.jpg").then(function (r) {
+      return r.blob().then(function (b) {
+        row("photo-1.jpg 下载", r.status + " / " + (b.size / 1024).toFixed(0) + " KB",
+            r.ok && b.size > 1000 ? "ok" : "bad");
+      });
+    }).catch(function (e) { row("photo-1.jpg 下载", "失败: " + e.message, "bad"); });
+
+    // 2. IndexedDB 里到底有没有
+    var req = indexedDB.open("GalaxyTreePhotosDB");
+    req.onupgradeneeded = function () { row("IndexedDB", "库不存在（会自动新建空库）", "bad"); };
+    req.onerror = function () { row("IndexedDB", "打不开: " + req.error, "bad"); };
+    req.onsuccess = function () {
+      var db = req.result;
+      var names = Array.prototype.slice.call(db.objectStoreNames);
+      row("IndexedDB 表", names.length ? names.join(", ") : "（没有表）", names.length ? "ok" : "bad");
+      if (!names.length) return;
+
+      var tx = db.transaction("photos", "readonly");
+      var all = tx.objectStore("photos").getAll();
+      all.onsuccess = function () {
+        var list = all.result || [];
+        row("存储里的照片数", list.length + " 张", list.length ? "ok" : "bad");
+        if (list.length) {
+          row("id 示例", list.slice(0, 5).map(function (x) { return x.id; }).join(" / "));
+          var box = row("前几张预览", "");
+          list.slice(0, 6).forEach(function (item) {
+            var src = item.dataUrl || item.url || (item.blob ? URL.createObjectURL(item.blob) : null);
+            if (!src) return;
+            var im = document.createElement("img");
+            im.src = src;
+            box.querySelector(".v").appendChild(im);
+          });
+        }
+      };
+      all.onerror = function () { row("读取照片", "失败: " + all.error, "bad"); };
+    };
+
+    // 3. Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        row("Service Worker", rs.length ? rs.length + " 个已注册" : "未注册", rs.length ? "ok" : "");
+      });
+    } else {
+      row("Service Worker", "浏览器不支持");
+    }
+  </script>
+</body>
+</html>

@@ -42,7 +42,7 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var BUILD_STAMP = "b20261210i";
+  var BUILD_STAMP = "b20261210j";
 
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
 
@@ -570,7 +570,7 @@
   function prefetchGalaxy() {
     var pack = [
       "galaxy/index.html",
-      "galaxy/assets/index-DrdVu_aW.js",
+      "galaxy/assets/index-9PKUgA0h.js",
       "galaxy/assets/index-BpWkge-a.css"
     ];
     return pack.reduce(function (chain, url) {
@@ -631,13 +631,15 @@
 
       if (painted || tries > 80) {
         galaxyWrap.classList.add("is-on");
-        // 现在才把摄像头交给它
-        setTimeout(function () {
-          try {
-            var w = galaxyFrame.contentWindow;
-            if (w && w.__galaxyStartHands) w.__galaxyStartHands();
-          } catch (e) {}
-        }, 900);
+        // 把摄像头交给它：投影加重试，避免我们刚放开它还拿不到
+        [1000, 3500, 8000].forEach(function (delay) {
+          setTimeout(function () {
+            try {
+              var w = galaxyFrame.contentWindow;
+              if (w && w.__galaxyStartHands) w.__galaxyStartHands();
+            } catch (e) {}
+          }, delay);
+        });
       } else {
         setTimeout(waitPaint, 90);
       }
