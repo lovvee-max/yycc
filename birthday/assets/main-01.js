@@ -40,6 +40,8 @@
     // 新窗口尺寸
     width: 780,
     height: 900,
+    // 自动跳转延时（毫秒）：0 = 不自动跳，只留按钮
+    autoNextMs: 0,
 
     buildUrl: function () {
       var q = Object.keys(B.tree.query).map(function (k) {
@@ -256,14 +258,16 @@
       if (!B.tree.enabled) return;
       if (treeBtn) {
         treeBtn.hidden = false;
-        treeBtn.textContent = "马上去点亮圣诞树 →";
+        treeBtn.textContent = "去看看圣诞树 →";
       }
-      refs.hint.textContent = "四秒后带你去看圣诞树";
-      if (cardGoTimer) clearTimeout(cardGoTimer);
-      cardGoTimer = setTimeout(function () {
-        // 自动跳转不能用弹窗（会被拦），直接当前标签走
-        location.href = B.tree.buildUrl();
-      }, 4500);
+      refs.hint.textContent = "全部翻开了";
+      // 自动跳是可选的，默认关（autoNextMs 填 0）
+      if (B.tree.autoNextMs > 0) {
+        if (cardGoTimer) clearTimeout(cardGoTimer);
+        cardGoTimer = setTimeout(function () {
+          location.href = B.tree.buildUrl();
+        }, B.tree.autoNextMs);
+      }
     });
 
     B.on("tree:blocked", function () {

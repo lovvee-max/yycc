@@ -111,8 +111,9 @@
         treeBtn.textContent = "马上去点亮圣诞树 →";
         treeBtn.addEventListener("click", function () { location.href = nextUrl; });
       }
-      refs.hint.textContent = "四秒后带你去看圣诞树";
-      setTimeout(function () { location.href = nextUrl; }, 4500);
+      refs.hint.textContent = "全部翻开了";
+      var autoMs = (B.tree && B.tree.autoNextMs) || 0;
+      if (autoMs > 0) setTimeout(function () { location.href = nextUrl; }, autoMs);
     } else {
       refs.hint.textContent = "全部翻开了";
     }

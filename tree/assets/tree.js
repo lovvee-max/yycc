@@ -32,7 +32,9 @@
       enabled: true,
       url: "../index.html",
       width: 1200,
-      height: 860
+      height: 860,
+      // 自动跳转延时（毫秒）：0 = 不自动跳，只留按钮
+      autoNextMs: 0
     }
   };
 
@@ -287,10 +289,12 @@
     // 收尾动画走完，自动带你进星河
     if (CFG.particleTree.enabled) {
       if (ptreeBtn) {
-        ptreeBtn.textContent = "马上去看星河 →";
+        ptreeBtn.textContent = "去看看那棵粒子树 →";
         ptreeBtn.hidden = false;
       }
-      autoGoTimer = setTimeout(goToParticleTree, 3500);
+      if (CFG.particleTree.autoNextMs > 0) {
+        autoGoTimer = setTimeout(goToParticleTree, CFG.particleTree.autoNextMs);
+      }
     }
 
     fanfare();
