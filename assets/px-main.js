@@ -43,7 +43,7 @@
 
   /* ---------------- 银河树 ---------------- */
 
-  var BUILD_STAMP = "b20261210c";
+  var BUILD_STAMP = "b20261210d";
 
   var galaxyWrap = null, galaxyFrame = null, backBtn = null, handHint = null, blessingEl = null;
   var prefetchDone = 0;
@@ -664,8 +664,17 @@
     return false;
   }
 
+  /** 把站点存进本地：模型下一次就不用重新装配了 */
+  function registerSW() {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol === "file:") return;
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+
   function start() {
     if (!checkProtocol()) return;
+
+    registerSW();
 
     cursorEl = $("cursor");
     camBox = $("camBox");
